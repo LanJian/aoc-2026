@@ -1,0 +1,16 @@
+[package]
+name = "fulminating-farmland"
+version = "0.1.0"
+edition = "2024"
+description = "fulminating farmland"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+aoc-plumbing = { path = "../aoc-plumbing" }
+anyhow = { workspace = true }
+# itertools = { workspace = true }
+nom = { workspace = true }
+# rayon = { workspace = true }
+rustc-hash = { workspace = true }
+serde = { workspace = true }
