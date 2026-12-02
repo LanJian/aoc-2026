@@ -1,6 +1,7 @@
 use std::env;
 
 use aoc_plumbing::Problem;
+use dusty_shed::DustyShed;
 // import_marker
 
 macro_rules! generate_cli {
@@ -25,5 +26,6 @@ macro_rules! generate_cli {
 }
 
 generate_cli! {
+    (DustyShed, 1),
     // command_marker
 }
