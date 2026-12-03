@@ -2,7 +2,8 @@ use std::str::FromStr;
 
 use aoc_common::grid::{Coordinate, Grid};
 use aoc_plumbing::Problem;
-use itertools::Itertools;
+use rayon::iter::IntoParallelIterator;
+use rayon::iter::ParallelIterator;
 
 #[derive(Debug, Clone)]
 pub struct FoggyForest {
@@ -50,43 +51,51 @@ impl FromStr for FoggyForest {
 
 impl FoggyForest {
     fn process(&mut self) {
-        let mut aligned = 0;
-        let mut rotated = 0;
+        let r = (0..self.trees.len() - 1)
+            .into_par_iter()
+            .map(|i| {
+                let a = self.trees[i];
 
-        for pair in self.trees.iter().combinations(2) {
-            let a: Coordinate = *pair[0];
-            let b: Coordinate = *pair[1];
+                let mut aligned = 0_usize;
+                let mut rotated = 0_usize;
 
-            let dr = b.row() - a.row();
-            let dc = b.col() - a.col();
+                for j in (i + 1)..self.trees.len() {
+                    let b = self.trees[j];
 
-            let c = (b.row() + dc, b.col() - dr).into();
-            let d = (a.row() + dc, a.col() - dr).into();
-            if let (Some(cc), Some(dd)) = (self.grid.get(c), self.grid.get(d))
-                && (cc, dd) == ('#', '#')
-            {
-                rotated += 1;
+                    let dr = b.row() - a.row();
+                    let dc = b.col() - a.col();
 
-                if dr == 0 || dc == 0 {
-                    aligned += 1;
+                    let c = (b.row() + dc, b.col() - dr).into();
+                    let d = (a.row() + dc, a.col() - dr).into();
+                    if let (Some(cc), Some(dd)) = (self.grid.get(c), self.grid.get(d))
+                        && (cc, dd) == ('#', '#')
+                    {
+                        rotated += 1;
+
+                        if dr == 0 || dc == 0 {
+                            aligned += 1;
+                        }
+                    }
+
+                    let e = (b.row() - dc, b.col() + dr).into();
+                    let f = (a.row() - dc, a.col() + dr).into();
+                    if let (Some(ee), Some(ff)) = (self.grid.get(e), self.grid.get(f))
+                        && (ee, ff) == ('#', '#')
+                    {
+                        rotated += 1;
+
+                        if dr == 0 || dc == 0 {
+                            aligned += 1;
+                        }
+                    }
                 }
-            }
 
-            let e = (b.row() - dc, b.col() + dr).into();
-            let f = (a.row() - dc, a.col() + dr).into();
-            if let (Some(ee), Some(ff)) = (self.grid.get(e), self.grid.get(f))
-                && (ee, ff) == ('#', '#')
-            {
-                rotated += 1;
+                (aligned, rotated)
+            })
+            .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
 
-                if dr == 0 || dc == 0 {
-                    aligned += 1;
-                }
-            }
-
-            self.part_one = aligned / 4;
-            self.part_two = rotated / 4;
-        }
+        self.part_one = r.0 / 4;
+        self.part_two = r.1 / 4;
     }
 }
 
