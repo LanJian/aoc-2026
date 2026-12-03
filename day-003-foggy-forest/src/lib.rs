@@ -54,33 +54,28 @@ impl FoggyForest {
         let r = (0..self.trees.len() - 1)
             .into_par_iter()
             .map(|i| {
-                let a = self.trees[i];
-
                 let mut aligned = 0_usize;
                 let mut rotated = 0_usize;
 
                 for j in (i + 1)..self.trees.len() {
-                    let b = self.trees[j];
+                    let mut a: Coordinate = self.trees[i];
+                    let mut b: Coordinate = self.trees[j];
+
+                    if a.col() > b.col() {
+                        (a, b) = (b, a);
+                    }
 
                     let dr = b.row() - a.row();
                     let dc = b.col() - a.col();
+
+                    if dr < 0 || dc <= 0 {
+                        continue;
+                    }
 
                     let c = (b.row() + dc, b.col() - dr).into();
                     let d = (a.row() + dc, a.col() - dr).into();
                     if let (Some(cc), Some(dd)) = (self.grid.get(c), self.grid.get(d))
                         && (cc, dd) == ('#', '#')
-                    {
-                        rotated += 1;
-
-                        if dr == 0 || dc == 0 {
-                            aligned += 1;
-                        }
-                    }
-
-                    let e = (b.row() - dc, b.col() + dr).into();
-                    let f = (a.row() - dc, a.col() + dr).into();
-                    if let (Some(ee), Some(ff)) = (self.grid.get(e), self.grid.get(f))
-                        && (ee, ff) == ('#', '#')
                     {
                         rotated += 1;
 
@@ -94,8 +89,8 @@ impl FoggyForest {
             })
             .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
 
-        self.part_one = r.0 / 4;
-        self.part_two = r.1 / 4;
+        self.part_one = r.0;
+        self.part_two = r.1;
     }
 }
 
