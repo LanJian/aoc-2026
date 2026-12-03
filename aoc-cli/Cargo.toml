@@ -25,3 +25,4 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 dusty-shed = { path = "../day-001-dusty-shed" }
 fulminating-farmland = { path = "../day-002-fulminating-farmland" }
+foggy-forest = { path = "../day-003-foggy-forest" }

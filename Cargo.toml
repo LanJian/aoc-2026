@@ -1,16 +1,12 @@
 [workspace]
 resolver = "2"
-members = [
-    "aoc-benchmarking",
-    "aoc-cli",
-    "aoc-plumbing",
-    "day-*",
-]
+members = ["aoc-benchmarking", "aoc-cli", "aoc-plumbing", "day-*"]
 
 exclude = ["template"]
 
 [workspace.dependencies]
 anyhow = "1"
+aoc-common = { git = "https://github.com/LanJian/aoc-common.git" }
 itertools = "0.14.0"
 nom = { version = "7.1", features = ["alloc"] }
 num = "0.4.3"
